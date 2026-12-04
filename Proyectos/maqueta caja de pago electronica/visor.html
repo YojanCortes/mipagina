@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta Caja de Pago Electrónica en 3D | KAIROS Soluciones Digitales</title>
+<meta name="description" content="Maqueta 3D interactiva de una caja de pago electrónica con pantalla, zona NFC y lector QR.">
+<link rel="icon" type="image/png" href="../../favicon_kairos.png">
+<style>
+    :root { color-scheme:dark; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:16px; background:#0e0e10; color:#f4f4f5; font-family:Outfit,system-ui,sans-serif; }
+    .cab { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:12px; }
+    .cab div { flex:1; min-width:200px; }
+    .cab h1 { margin:0; font-size:22px; }
+    .cab a, .cab button { min-height:38px; display:inline-flex; align-items:center; padding:0 16px; border:1px solid #52525b; border-radius:999px; background:transparent; color:inherit; font:600 14px system-ui,sans-serif; text-decoration:none; cursor:pointer; }
+    .sec { color:#a1a1aa; font-size:13px; }
+    .panel { padding:14px 16px; border:1px solid #27272a; border-radius:16px; background:#18181b; }
+    .panel h2 { margin:0 0 8px; font-size:16px; }
+
+    .mc { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:16px; align-items:start; margin-bottom:16px; }
+    .mc aside .tj-panel { margin-bottom:12px; }
+    .mc-barra { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px; }
+    .mc-barra.abajo { gap:16px; margin:8px 0 4px; font-size:14px; }
+    .mc-barra.abajo label { display:inline-flex; align-items:center; gap:6px; margin:0; }
+    .mc-barra button { min-height:36px; padding:0 11px; border:1px solid #94a3b8; border-radius:999px; background:transparent; color:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
+    .mc-barra button[aria-pressed=true] { background:#b3122f; border-color:#b3122f; color:#fff; }
+    .mc-sep { width:1px; height:24px; background:#94a3b8; margin:0 1px; }
+    #lienzo { position:relative; height:max(460px, calc(100vh - 250px)); border-radius:18px; overflow:hidden; background:radial-gradient(circle at 50% 35%, #334155, #0b1120 75%); touch-action:none; }
+    #lienzo canvas { display:block; }
+    #aviso { position:absolute; inset:0; display:grid; place-items:center; padding:24px; text-align:center; color:#e2e8f0; }
+    #aviso[hidden] { display:none; }
+    .mc-etiqueta { padding:3px 8px; border-radius:8px; background:rgba(2,6,23,.82); color:#fff; font:600 11.5px/1.3 system-ui,sans-serif; text-align:center; white-space:nowrap; pointer-events:none; }
+    .mc-etiqueta small { display:block; font-weight:400; color:#cbd5e1; }
+    .mc-etiqueta.cota { background:#facc15; color:#422006; }
+    .mc-lista { list-style:none; margin:0; padding:0; }
+    .mc-lista li { display:flex; justify-content:space-between; gap:10px; padding:7px 8px; border-radius:8px; font-size:13.5px; cursor:default; }
+    .mc-lista li:hover, .mc-lista li:focus { background:rgba(250,204,21,.2); }
+    .mc-lista span:last-child { white-space:nowrap; opacity:.75; }
+    @media (max-width:1100px) { .mc { grid-template-columns:minmax(0,1fr); } #lienzo { height:70vh; min-height:380px; } }
+
+    /* Dentro de la ficha del proyecto (?embed=1) */
+    body.embed { padding:10px; }
+    body.embed .cab, body.embed aside, body.captura .cab, body.captura aside, body.captura .mc-barra, body.captura .mc-visor > .sec { display:none; }
+    body.embed .mc, body.captura .mc { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); align-items:stretch; margin:0; }
+    body.embed { height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+    body.embed .mc, body.embed .mc-visor { flex:1; min-height:0; }
+    body.embed .mc-visor { display:flex; flex-direction:column; }
+    body.embed #lienzo { flex:1; height:auto; min-height:0; }
+    body.embed .mc-barra button { min-height:32px; padding:0 9px; font-size:12.5px; }
+    body.embed .mc-visor > .sec { display:none; }
+    body.captura { padding:0; }
+    body.captura #lienzo { height:100vh; border-radius:0; }
+</style>
+</head>
+<body>
+<script>if (new URLSearchParams(location.search).get('embed')) document.body.classList.add('embed');</script>
+<header class="cab">
+    <div>
+        <h1>Maqueta Caja de Pago Electrónica</h1>
+        <div class="sec">Diseño en 3D · 180 × 265 × 40 mm · medidas referenciales</div>
+    </div>
+    <a href="../../proyecto-detalle.html?id=caja-pago">← Volver al proyecto</a>
+    <button type="button" id="guardar">Guardar imagen</button>
+</header>
+<div class="mc">
+    <div class="mc-visor">
+        <div class="mc-barra" role="group" aria-label="Cómo ver la caja">
+            <button type="button" data-modo="cerrada" aria-pressed="true">Cerrada</button>
+            <button type="button" data-modo="interior" aria-pressed="false">Interior</button>
+            <button type="button" data-modo="explotada" aria-pressed="false">Despiece</button>
+            <span class="mc-sep"></span>
+            <button type="button" data-vista="iso">3/4</button>
+            <button type="button" data-vista="frente">Frente</button>
+            <button type="button" data-vista="costado">Costado</button>
+            <button type="button" data-vista="abajo">Abajo</button>
+            <button type="button" data-vista="atras">Atrás</button>
+        </div>
+        <div id="lienzo" role="img" aria-label="Maqueta 3D de la caja de pago electrónica">
+            <div id="aviso">Cargando el modelo…</div>
+        </div>
+        <div class="mc-barra abajo">
+            <label><input type="checkbox" id="ver-nombres" checked> Nombres</label>
+            <label><input type="checkbox" id="ver-medidas" checked> Medidas</label>
+            <label><input type="checkbox" id="ver-transparente"> Tapa transparente</label>
+            <label class="mc-rango">Separar <input type="range" id="separar" min="0" max="100" value="0" autocomplete="off"></label>
+        </div>
+        <div class="sec">Arrastra para girar · rueda del ratón o dos dedos para acercar · botón derecho para mover.</div>
+    </div>
+
+    <aside>
+        <div class="panel">
+            <h2>Frente (tapa)</h2>
+            <ul class="mc-lista" id="lista-frente"></ul>
+        </div>
+        <div class="panel">
+            <h2>Interior</h2>
+            <ul class="mc-lista" id="lista-interior"></ul>
+        </div>
+    </aside>
+</div>
+
+<script type="importmap">
+{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+             "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+
+const lienzo = document.getElementById('lienzo'), aviso = document.getElementById('aviso');
+try {
+    const THREE = await import('three');
+    const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+    const { CSS2DRenderer, CSS2DObject } = await import('three/addons/renderers/CSS2DRenderer.js');
+    armar(THREE, OrbitControls, CSS2DRenderer, CSS2DObject);
+    aviso.hidden = true;
+} catch (e) {
+    console.error(e);
+    aviso.textContent = 'No se pudo mostrar el modelo 3D. Revisa la conexión a internet o prueba con otro navegador.';
+}
+
+function armar(THREE, OrbitControls, CSS2DRenderer, CSS2DObject) {
+    // Medidas en milímetros, como en el plano: x desde la izquierda, y desde arriba, mirando de frente
+    const ANCHO = 180, ALTO = 265, FONDO = 40, PARED = 3, RADIO = 17;
+    const Z_ATRAS = -FONDO / 2, Z_PISO = Z_ATRAS + PARED, Z_TAPA = FONDO / 2 - PARED, Z_FRENTE = FONDO / 2;
+    const X = x => x - ANCHO / 2, Y = y => ALTO / 2 - y;
+
+    const escena = new THREE.Scene();
+    const camara = new THREE.PerspectiveCamera(32, 1, 1, 5000);
+    const motor = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    motor.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    lienzo.appendChild(motor.domElement);
+    const textos = new CSS2DRenderer();
+    Object.assign(textos.domElement.style, { position: 'absolute', top: 0, left: 0, pointerEvents: 'none' });
+    lienzo.appendChild(textos.domElement);
+    const control = new OrbitControls(camara, motor.domElement);
+    control.enableDamping = true;
+    control.minDistance = 150;
+    control.maxDistance = 1800;
+
+    escena.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.6));
+    const sol = new THREE.DirectionalLight(0xffffff, 1.8); sol.position.set(200, 300, 400); escena.add(sol);
+    const contra = new THREE.DirectionalLight(0xffffff, .7); contra.position.set(-300, 80, -300); escena.add(contra);
+    const deAbajo = new THREE.DirectionalLight(0xffffff, 1.2); deAbajo.position.set(60, -400, 120); escena.add(deAbajo);
+
+    const material = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .6, metalness: .05, ...extra });
+    const ROJO = 0x8f1d1d, ROJO_PARED = 0x7a1818, NERVIO = 0xb9452a, GRIS = 0x565853, AMBAR = 0xa86410;
+
+    const base = new THREE.Group(), componentes = new THREE.Group(), tapa = new THREE.Group(), medidas = new THREE.Group();
+    escena.add(base, componentes, tapa, medidas);
+    const etiquetas = { tapa: [], interior: [], cotas: [], entrada: [] };
+    const resaltables = {};
+
+    function rectRedondo(forma, x, y, w, h, r) {   // x, y: esquina inferior izquierda
+        forma.moveTo(x + r, y);
+        forma.lineTo(x + w - r, y); forma.quadraticCurveTo(x + w, y, x + w, y + r);
+        forma.lineTo(x + w, y + h - r); forma.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        forma.lineTo(x + r, y + h); forma.quadraticCurveTo(x, y + h, x, y + h - r);
+        forma.lineTo(x, y + r); forma.quadraticCurveTo(x, y, x + r, y);
+        return forma;
+    }
+    const contorno = (m = 0, r = RADIO) => rectRedondo(new THREE.Shape(), -ANCHO / 2 + m, -ALTO / 2 + m, ANCHO - 2 * m, ALTO - 2 * m, r);
+    const hueco = (x, y, w, h, r) => rectRedondo(new THREE.Path(), X(x), Y(y + h), w, h, r);
+    function extruir(forma, grosor, z, mat, grupo) {
+        const m = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, { depth: grosor, bevelEnabled: false, curveSegments: 18 }), mat);
+        m.position.z = z; grupo.add(m);
+        m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: .25 })));
+        return m;
+    }
+    /* Bloque descrito como en el plano: esquina superior izquierda, tamaño, y desde qué z hasta cuál */
+    function bloque(grupo, x, y, w, h, z0, z1, color, r = 0, extra = {}) {
+        const f = rectRedondo(new THREE.Shape(), X(x), Y(y + h), w, h, Math.max(.01, r));
+        return extruir(f, z1 - z0, z0, material(color, extra), grupo);
+    }
+    function etiqueta(grupo, lista, titulo, detalle, x, y, z, clase = '') {
+        const d = document.createElement('div');
+        d.className = 'mc-etiqueta ' + clase;
+        d.textContent = titulo;
+        if (detalle) { const s = document.createElement('small'); s.textContent = detalle; d.appendChild(s); }
+        const o = new CSS2DObject(d); o.position.set(x, y, z); grupo.add(o); lista.push(o);
+    }
+    function pieza(clave, malla) { (resaltables[clave] ||= []).push(malla); return malla; }
+
+    // ---------- base: fondo, paredes, separadores, guías y postes ----------
+    extruir(contorno(), PARED, Z_ATRAS, material(ROJO_PARED), base);
+    const aro = contorno(); aro.holes.push(rectRedondo(new THREE.Path(), -ANCHO / 2 + PARED, -ALTO / 2 + PARED, ANCHO - 2 * PARED, ALTO - 2 * PARED, RADIO - PARED));
+    pieza('caja', extruir(aro, Z_TAPA - Z_PISO, Z_PISO, material(ROJO_PARED, { transparent: true, opacity: 1 }), base));
+
+    const nervio = (x, y, w, h, alto, clave) => pieza(clave, bloque(base, x, y, w, h, Z_PISO, Z_PISO + alto, NERVIO));
+    nervio(93, 9.5, 3, 247.5, 20, 'separador');     // separador vertical
+    nervio(3, 206, 174, 3, 20, 'separador');        // separador horizontal
+    nervio(96, 69.5, 80, 3, 20, 'baseqr');
+    // Guías del celular (esquinas de arriba y costados de abajo)
+    [[4.7, 31.5, 18, 3], [4.7, 31.5, 3, 18], [73, 31.5, 18, 3], [88, 31.5, 3, 18], [4.7, 158, 3, 32], [88, 174, 3, 23]]
+        .forEach(g => nervio(...g, 30, 'guiacel'));
+    // Guías del lector
+    [[96.8, 96, 18, 3], [96.8, 96, 3, 15], [155, 96, 18, 3], [170, 96, 3, 15]].forEach(g => nervio(...g, 30, 'guialector'));
+    // Topes de abajo
+    [26, 110.5].forEach(x => nervio(x, 258.5, 13, 3.5, 10, 'topes'));
+
+    [[13.7, 13.7], [169.5, 82.6]].forEach(([x, y]) => {
+        const alto = Z_TAPA - Z_PISO;
+        const poste = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, alto, 32), material(NERVIO));
+        poste.rotation.x = Math.PI / 2; poste.position.set(X(x), Y(y), Z_PISO + alto / 2); base.add(pieza('poste', poste));
+        const agujero = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, .4, 20), material(0x111111));
+        agujero.rotation.x = Math.PI / 2; agujero.position.set(X(x), Y(y), Z_TAPA + .1); base.add(agujero);
+    });
+    // Entrada de 5 V en la pared de abajo
+    pieza('entrada', bloque(base, 146, 264.2, 15, 1.4, -8, 0, 0x0b0b0b));
+    etiqueta(base, etiquetas.entrada, 'Entrada 5V', '', X(153.5), Y(268), -4);
+
+    // ---------- componentes ----------
+    function componente(clave, nombre, medida, x, y, w, h, z0, z1, color, r = 4) {
+        pieza(clave, bloque(componentes, x, y, w, h, z0, z1, color, r));
+        etiqueta(componentes, etiquetas.interior, nombre, medida, X(x + w / 2), Y(y + h / 2), z1 + 3);
+    }
+    componente('celular', 'Celular', '80 × 170', 7.9, 34.7, 80, 170, Z_TAPA - 9.5, Z_TAPA - .5, 0x2b2f36, 9);
+    componente('qr', 'QR', '60 × 55', 104.7, 10.5, 60, 55, Z_TAPA - 22.5, Z_TAPA - .5, GRIS);
+    componente('lector', 'Lector NFC', '70 × 106', 100, 99, 70, 106, Z_TAPA - 12.5, Z_TAPA - .5, GRIS);
+    componente('conector', 'Conector USB-C', '', 8, 211, 80, 46, Z_PISO, Z_PISO + 10, AMBAR);
+    componente('hub', 'Hub OTG', '70 × 45', 100, 211, 70, 45, Z_PISO, Z_PISO + 16, AMBAR);
+
+    // ---------- tapa ----------
+    const frente = contorno();
+    frente.holes.push(hueco(12, 41, 72, 158, 6), hueco(105.8, 12, 58, 50, 6), hueco(114.7, 68, 40, 3, 1));
+    for (let i = 0; i < 18; i++) frente.holes.push(hueco(18 + i * 8.1, 226, 4, 15, 1.8));   // ventilación
+    const matTapa = material(ROJO, { transparent: true, opacity: 1 });
+    pieza('caja', extruir(frente, PARED, Z_TAPA, matTapa, tapa));
+
+    function lienzo2d(w, h, pintar) {
+        const c = document.createElement('canvas'); c.width = w * 6; c.height = h * 6;
+        const g = c.getContext('2d'); g.scale(6, 6); pintar(g);
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+    }
+    function lamina(x, y, w, h, z, pintar) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: lienzo2d(w, h, pintar), transparent: true }));
+        m.position.set(X(x + w / 2), Y(y + h / 2), z); tapa.add(m); return m;
+    }
+    const texto = (g, t, x, y, px, color = '#e5e7eb', peso = 600) => {
+        g.fillStyle = color; g.font = peso + ' ' + px + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y);
+    };
+    function placa(clave, x, y, w, h) {
+        pieza(clave, bloque(tapa, x, y, w, h, Z_FRENTE, Z_FRENTE + .8, GRIS, 4));
+        lamina(x, y, w, h, Z_FRENTE + 1, g => texto(g, 'LOGO', w / 2, h / 2, 9));
+    }
+    placa('logo', 7.9, 8, 80, 22);
+    placa('logo', 100, 76, 70, 18);
+
+    pieza('pantalla', bloque(tapa, 12, 41, 72, 158, Z_TAPA + .4, Z_TAPA + 1.6, 0x0f172a, 6, { roughness: .2 }));
+    lamina(14, 43, 68, 154, Z_TAPA + 1.8, g => {
+        g.fillStyle = '#14532d'; g.beginPath(); g.roundRect(0, 0, 68, 154, 5); g.fill();
+        texto(g, 'Acerca tu tarjeta', 34, 36, 6.4, '#bbf7d0');
+        texto(g, '$800', 34, 70, 19, '#ffffff', 800);
+        texto(g, 'o muestra tu QR', 34, 100, 5.8, '#bbf7d0', 400);
+    });
+    pieza('ventanaqr', bloque(tapa, 105.8, 12, 58, 50, Z_TAPA + .4, Z_TAPA + 1.4, 0x1f2937, 6, { transparent: true, opacity: .75, roughness: .1 }));
+    lamina(119.8, 22, 30, 30, Z_TAPA + 1.6, g => {
+        g.strokeStyle = '#f87171'; g.lineWidth = 1.2;
+        [[1, 1, 1, 1], [29, 1, -1, 1], [1, 29, 1, -1], [29, 29, -1, -1]].forEach(([x, y, a, b]) => { g.beginPath(); g.moveTo(x, y + 8 * b); g.lineTo(x, y); g.lineTo(x + 8 * a, y); g.stroke(); });
+        texto(g, 'QR', 15, 15, 8);
+    });
+    pieza('led', bloque(tapa, 114.7, 68, 40, 3, Z_TAPA + .5, Z_FRENTE + .6, 0x1d4ed8, 1, { emissive: 0x1d4ed8, emissiveIntensity: .8 }));
+    pieza('nfc', bloque(tapa, 100, 99, 70, 106, Z_FRENTE, Z_FRENTE + .6, GRIS, 7));
+    lamina(100, 99, 70, 106, Z_FRENTE + .8, g => {
+        g.strokeStyle = '#e5e7eb'; g.lineWidth = 3.2; g.lineCap = 'round';
+        [8, 16, 24].forEach(r => { g.beginPath(); g.arc(22, 45, r, -.8, .8); g.stroke(); });
+        texto(g, 'NFC', 35, 82, 13);
+    });
+
+    [['Logo', '', 47.9, 19], ['Pantalla', '72 × 158', 48, 150], ['Ventana QR', '58 × 50', 134.8, 37], ['Logo', '', 135, 85],
+     ['Zona NFC', '70 × 106', 135, 175], ['Ventilación', '147 × 17', 89.5, 233.5]]
+        .forEach(([n, m, x, y]) => etiqueta(tapa, etiquetas.tapa, n, m, X(x), Y(y), Z_FRENTE + 4));
+
+    // ---------- cotas ----------
+    function cota(a, b, titulo) {
+        const linea = new THREE.LineBasicMaterial({ color: 0xfacc15 });
+        const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
+        medidas.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([va, vb]), linea));
+        const dir = vb.clone().sub(va).normalize();
+        [[va, 1], [vb, -1]].forEach(([p, s]) => {
+            const punta = new THREE.Mesh(new THREE.ConeGeometry(2.4, 8, 12), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+            punta.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().multiplyScalar(-s));
+            punta.position.copy(p).addScaledVector(dir, 4 * s); medidas.add(punta);
+        });
+        const m = va.clone().add(vb).multiplyScalar(.5);
+        etiqueta(medidas, etiquetas.cotas, titulo, '', m.x, m.y, m.z, 'cota');
+    }
+    cota([-90, -150, 20], [90, -150, 20], 'Ancho 180 mm');
+    cota([108, -132.5, 20], [108, 132.5, 20], 'Alto 265 mm');
+    cota([-108, -132.5, -20], [-108, -132.5, 20], 'Fondo 40 mm');
+
+    // ---------- listas ----------
+    function lista(id, filas) {
+        const ul = document.getElementById(id);
+        filas.forEach(([clave, nombre, medida]) => {
+            const li = document.createElement('li'); li.tabIndex = 0;
+            [nombre, medida].forEach(t => { const s = document.createElement('span'); s.textContent = t; li.appendChild(s); });
+            const marcar = si => (resaltables[clave] || []).forEach(m => { m.material.emissive.setHex(si ? 0xfacc15 : (clave === 'led' ? 0x1d4ed8 : 0)); m.material.emissiveIntensity = si ? .6 : (clave === 'led' ? .8 : 1); });
+            ['mouseenter', 'focus'].forEach(e => li.addEventListener(e, () => marcar(true)));
+            ['mouseleave', 'blur'].forEach(e => li.addEventListener(e, () => marcar(false)));
+            ul.appendChild(li);
+        });
+    }
+    lista('lista-frente', [['pantalla', 'Pantalla', '72 × 158'], ['ventanaqr', 'Ventana QR', '58 × 50'], ['nfc', 'Zona NFC', '70 × 106'],
+                           ['led', 'Luz LED', '40 × 3'], ['logo', 'Logos (2)', '80 × 22 · 70 × 18']]);
+    lista('lista-interior', [['celular', 'Celular', '80 × 170'], ['qr', 'Lector QR', '60 × 55'], ['lector', 'Lector NFC', '70 × 106'],
+                             ['hub', 'Hub OTG', '70 × 45'], ['conector', 'Conector USB-C', '80 × 46'], ['separador', 'Separadores', '3 mm'],
+                             ['baseqr', 'Base QR', '80 × 3'], ['guiacel', 'Guías celular', '3 mm'], ['guialector', 'Guía lector', '3 mm'],
+                             ['poste', 'Postes M3 (2)', 'Ø 10'], ['entrada', 'Entrada 5V', '15 mm']]);
+
+    // ---------- estado y controles ----------
+    let modo = 'cerrada';
+    const separar = document.getElementById('separar'), nombres = document.getElementById('ver-nombres'),
+          conMedidas = document.getElementById('ver-medidas'), transparente = document.getElementById('ver-transparente');
+    function aplicar() {
+        const k = separar.value / 100;
+        tapa.visible = modo !== 'interior';
+        componentes.visible = modo !== 'cerrada' || transparente.checked || k > 0;
+        tapa.position.z = k * 200;
+        componentes.position.z = k * 95;
+        tapa.traverse(o => {   // todo lo que va en la tapa se vuelve transparente junto
+            if (!o.isMesh) return;
+            const m = o.material, original = m.userData.original ||= { opacidad: m.opacity, transparente: m.transparent };
+            m.transparent = transparente.checked || original.transparente;
+            m.opacity = transparente.checked ? .18 : original.opacidad;
+            m.depthWrite = !transparente.checked;
+            m.needsUpdate = true;
+        });
+        medidas.visible = conMedidas.checked && k < .05;   // las cotas son de la caja armada
+    }
+    document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => {
+        modo = b.dataset.modo;
+        document.querySelectorAll('[data-modo]').forEach(o => o.setAttribute('aria-pressed', o === b));
+        separar.value = modo === 'explotada' ? 100 : 0;
+        aplicar();
+        mirar(modo === 'explotada' ? 'despiece' : modo === 'interior' ? 'frente' : 'iso');
+    }));
+    [separar, nombres, conMedidas, transparente].forEach(c => c.addEventListener('input', aplicar));
+
+    const VISTAS = { iso: [1, .45, 1.55], frente: [0, 0, 1], costado: [1, 0, .001], abajo: [0, -1, .02], atras: [0, 0, -1], despiece: [2.1, .5, 1] };
+    function mirar(nombre) {
+        const k = separar.value / 100;
+        // Distancia suficiente para que la caja entre completa, según la forma de la ventana
+        const lejos = Math.max(1, 1 / camara.aspect) * (640 + k * 380);
+        control.target.set(0, nombre === 'abajo' ? 0 : -8, k * 100);
+        camara.position.set(...VISTAS[nombre]).normalize().multiplyScalar(lejos).add(control.target);
+        control.update();
+    }
+    document.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => mirar(b.dataset.vista)));
+
+    function medir() {
+        const w = lienzo.clientWidth, h = lienzo.clientHeight;
+        motor.setSize(w, h); textos.setSize(w, h);
+        camara.aspect = w / h; camara.updateProjectionMatrix();
+    }
+    new ResizeObserver(medir).observe(lienzo);
+    medir(); aplicar(); mirar('iso');
+
+    function dibujar() {
+        control.update();
+        // Los nombres solo cuando se mira esa cara (desde abajo o de costado se amontonan)
+        const mirada = camara.position.clone().sub(control.target).normalize();
+        const delante = mirada.z > .3;
+        etiquetas.cotas.forEach(e => e.visible = medidas.visible);
+        etiquetas.entrada.forEach(e => e.visible = nombres.checked && mirada.y < -.6);
+        etiquetas.tapa.forEach(e => e.visible = nombres.checked && delante && (modo === 'cerrada' ? !transparente.checked : modo === 'explotada'));
+        etiquetas.interior.forEach(e => e.visible = nombres.checked && delante && (modo !== 'cerrada' || transparente.checked));
+        motor.render(escena, camara);
+        textos.render(escena, camara);
+        requestAnimationFrame(dibujar);
+    }
+    const captura = new URLSearchParams(location.search).get('captura');
+    if (captura) {
+        document.body.classList.add('captura');
+        medir();
+        const boton = document.querySelector('[data-modo="' + captura + '"]');
+        if (boton) boton.click();
+        if (captura === 'cerrada') { nombres.checked = false; }
+    }
+    dibujar();
+
+    document.getElementById('guardar').addEventListener('click', () => {
+        motor.render(escena, camara);
+        const c = document.createElement('canvas'); c.width = motor.domElement.width; c.height = motor.domElement.height;
+        const g = c.getContext('2d'); g.fillStyle = '#111827'; g.fillRect(0, 0, c.width, c.height); g.drawImage(motor.domElement, 0, 0);
+        const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'maqueta-caja-de-pago.png'; a.click();
+    });
+}
+</script>
+</body>
+</html>

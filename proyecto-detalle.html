@@ -381,6 +381,7 @@
         <div class="project-switcher-tabs" id="projectSwitcher">
           <button class="project-switcher-btn active" data-target="hotel"><i class="fa-solid fa-hotel"></i> Hotel PMS & Webpay</button>
           <button class="project-switcher-btn" data-target="buses"><i class="fa-solid fa-bus"></i> Pasajes Webpay</button>
+          <button class="project-switcher-btn" data-target="caja-pago"><i class="fa-solid fa-cube"></i> Caja de Pago 3D</button>
           <button class="project-switcher-btn" data-target="stockjan"><i class="fa-solid fa-industry"></i> STOCKJAN IA</button>
           <button class="project-switcher-btn" data-target="foodjan"><i class="fa-solid fa-utensils"></i> FoodJan POS</button>
           <button class="project-switcher-btn" data-target="mappscotas"><i class="fa-solid fa-paw"></i> MappsCotas</button>
@@ -712,6 +713,63 @@
       </article>
 
       <!-- ===================================================================
+           CASO: Maqueta Caja de Pago Electrónica (diseño 3D)
+           =================================================================== -->
+      <article class="project-showcase-card" id="caja-pago" data-category="ecommerce">
+        <div class="project-showcase-grid">
+          <div class="project-gallery-wrap">
+            <iframe src="Proyectos/maqueta%20caja%20de%20pago%20electronica/visor.html?embed=1" title="Maqueta 3D interactiva de la caja de pago electrónica" loading="lazy" style="width:100%; height:560px; border:1px solid rgba(255,255,255,0.1); border-radius:16px; background:#0e0e10;"></iframe>
+            <a href="Proyectos/maqueta%20caja%20de%20pago%20electronica/visor.html" class="btn btn-glass"><i class="fa-solid fa-expand"></i> Abrir maqueta 3D en pantalla completa</a>
+            <img src="Proyectos/maqueta caja de pago electronica/cerrada.png" alt="Caja cerrada con medidas" class="main-project-image" id="img-caja" loading="lazy">
+            <div class="gallery-thumbnails">
+              <img src="Proyectos/maqueta caja de pago electronica/cerrada.png" alt="Caja cerrada con medidas" class="thumb-img active" onclick="swapImage('img-caja', this.src, this)" title="Cerrada" loading="lazy">
+              <img src="Proyectos/maqueta caja de pago electronica/interior.png" alt="Interior con los componentes" class="thumb-img" onclick="swapImage('img-caja', this.src, this)" title="Interior" loading="lazy">
+              <img src="Proyectos/maqueta caja de pago electronica/despiece.png" alt="Despiece de tapa, componentes y base" class="thumb-img" onclick="swapImage('img-caja', this.src, this)" title="Despiece" loading="lazy">
+            </div>
+          </div>
+
+          <div class="project-content-side">
+            <div class="project-header-row">
+              <span class="project-type-badge"><i class="fa-solid fa-cube"></i> Diseño de Producto en 3D</span>
+              <span class="project-status-badge"><i class="fa-solid fa-pen-ruler"></i> Maqueta</span>
+            </div>
+
+            <h1 class="project-item-title">Maqueta Caja de Pago Electrónica</h1>
+
+            <p class="project-overview-text">
+              Diseño de una caja para cobro electrónico con <strong>tarjeta NFC o código QR</strong>. Reúne en un solo cuerpo de 180 × 265 × 40 mm un celular con pantalla visible, lector NFC, lector QR, hub OTG y conector USB-C. La maqueta se puede girar, ver por dentro y desarmar desde el navegador.
+            </p>
+
+            <div class="project-spec-box">
+              <div class="spec-title"><i class="fa-solid fa-ruler-combined"></i> Distribución</div>
+              <ul class="spec-list">
+                <li><i class="fa-solid fa-circle-check"></i> Frente: pantalla de 72 × 158 mm, zona NFC de 70 × 106 mm y ventana QR de 58 × 50 mm.</li>
+                <li><i class="fa-solid fa-circle-check"></i> Interior: separadores, guías para cada equipo y postes M3 para cerrar la tapa.</li>
+                <li><i class="fa-solid fa-circle-check"></i> Ventilación inferior y entrada de 5 V.</li>
+                <li><i class="fa-solid fa-circle-check"></i> Maqueta de diseño: las medidas son referenciales, no es un plano de fabricación.</li>
+              </ul>
+            </div>
+
+            <div class="tech-stack-row">
+              <span class="tech-badge-item"><i class="fa-solid fa-cube"></i> Modelado 3D</span>
+              <span class="tech-badge-item"><i class="fa-brands fa-js"></i> Three.js / WebGL</span>
+              <span class="tech-badge-item"><i class="fa-solid fa-wifi"></i> NFC</span>
+              <span class="tech-badge-item"><i class="fa-solid fa-qrcode"></i> QR</span>
+            </div>
+
+            <div class="project-action-buttons">
+              <a href="https://wa.me/56986635815?text=Hola%20Yojann,%20vi%20la%20maqueta%20de%20la%20caja%20de%20pago%20electr%C3%B3nica%20y%20quisiera%20m%C3%A1s%20informaci%C3%B3n" target="_blank" rel="noopener" class="btn btn-primary">
+                <i class="fa-brands fa-whatsapp"></i> Consultar por esta Solución
+              </a>
+              <a href="index.html#contacto" class="btn btn-glass">
+                <i class="fa-solid fa-paper-plane"></i> Solicitar Cotización
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ===================================================================
            CASO: NutriFix Care (App de Nutrición y Cuidado de la Piel con IA)
            =================================================================== -->
       <article class="project-showcase-card" id="nutrifix" data-category="mobile ai">
@@ -1023,6 +1081,7 @@
         '5': 'mappscotas',
         'mappscotas': 'mappscotas',
         'nutrifix': 'nutrifix',
+        'caja-pago': 'caja-pago',
         '6': 'bodega-escuela',
         'bodega-escuela': 'bodega-escuela',
         '7': 'pos-java',
