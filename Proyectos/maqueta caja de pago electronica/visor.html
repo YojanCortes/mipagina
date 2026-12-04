@@ -49,12 +49,48 @@
     body.embed #lienzo { flex:1; height:auto; min-height:0; }
     body.embed .mc-barra button { min-height:32px; padding:0 9px; font-size:12.5px; }
     body.embed .mc-visor > .sec { display:none; }
+    @media (max-width:560px) {
+        body.embed { padding:8px; }
+        body.embed [data-vista], body.embed .mc-sep, body.embed .mc-rango { display:none; }
+        body.embed .mc-barra { flex-wrap:nowrap; }
+        body.embed .mc-barra button { flex:1; min-height:38px; }
+        body.embed .mc-barra.abajo { justify-content:center; gap:10px; margin:6px 0 0; font-size:12.5px; }
+        body.embed .mc-barra.abajo label { gap:4px; }
+        .mc-etiqueta { font-size:10px; padding:2px 6px; }
+    }
     body.captura { padding:0; }
     body.captura #lienzo { height:100vh; border-radius:0; }
+
+    /* Modo demostración: la caja ocupa toda la pantalla y la cámara se mueve sola */
+    .mc-barra .mc-demo { border-color:#facc15; color:#facc15; white-space:nowrap; }
+    body.cine { overflow:hidden; }
+    body.cine #lienzo { position:fixed; inset:0; z-index:20; width:auto; height:auto; min-height:0; border-radius:0; background:radial-gradient(circle at 50% 42%, #3f1d2a, #050507 72%); }
+    #cine { position:fixed; inset:0; z-index:30; overflow:hidden; font-family:Outfit,system-ui,sans-serif; color:#fff; text-align:center; user-select:none; touch-action:none; }
+    #cine[hidden] { display:none; }
+    #cine .franja { position:absolute; left:0; right:0; height:9vh; background:#000; animation:franja .9s ease both; }
+    #cine .franja.arriba { top:0; }
+    #cine .franja.abajo { bottom:0; }
+    @keyframes franja { from { height:50vh; } }
+    #cine-telon { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; background:#000; transition:opacity .8s; }
+    #cine-telon.fuera { opacity:0; pointer-events:none; }
+    #cine-telon b { font-size:clamp(24px,6vw,52px); line-height:1.15; }
+    #cine-telon span { color:#a1a1aa; font-size:clamp(13px,2.4vw,18px); letter-spacing:3px; text-transform:uppercase; }
+    #cine-texto { position:absolute; left:0; right:0; bottom:calc(9vh + 18px); padding:0 20px; font-size:clamp(18px,4vw,34px); font-weight:700; text-shadow:0 2px 14px #000; transition:opacity .45s; }
+    #cine-avance { position:absolute; left:0; bottom:9vh; height:3px; width:0; background:#e0303d; }
+    #cine-botones { position:absolute; top:calc(9vh + 10px); right:12px; display:flex; gap:8px; }
+    #cine-botones button { min-height:40px; padding:0 16px; border:1px solid rgba(255,255,255,.35); border-radius:999px; background:rgba(0,0,0,.55); color:#fff; font:600 13.5px system-ui,sans-serif; cursor:pointer; }
+    #cine-botones button[hidden] { display:none; }
 </style>
 </head>
 <body>
 <script>if (new URLSearchParams(location.search).get('embed')) document.body.classList.add('embed');</script>
+<div id="cine" role="dialog" aria-label="Demostración de la caja de pago" hidden>
+    <div class="franja arriba"></div><div class="franja abajo"></div>
+    <div id="cine-texto" aria-live="polite"></div>
+    <div id="cine-avance"></div>
+    <div id="cine-telon"><span>KAIROS Soluciones Digitales</span><b>Maqueta Caja de Pago Electrónica</b><span id="cine-cuenta"></span></div>
+    <div id="cine-botones"><button type="button" id="cine-completa">⛶ Pantalla completa</button><button type="button" id="cine-salir">✕ Salir</button></div>
+</div>
 <header class="cab">
     <div>
         <h1>Maqueta Caja de Pago Electrónica</h1>
@@ -66,6 +102,7 @@
 <div class="mc">
     <div class="mc-visor">
         <div class="mc-barra" role="group" aria-label="Cómo ver la caja">
+            <button type="button" id="demo" class="mc-demo">▶ Demo</button>
             <button type="button" data-modo="cerrada" aria-pressed="true">Cerrada</button>
             <button type="button" data-modo="interior" aria-pressed="false">Interior</button>
             <button type="button" data-modo="explotada" aria-pressed="false">Despiece</button>
@@ -355,7 +392,121 @@ function armar(THREE, OrbitControls, CSS2DRenderer, CSS2DObject) {
     new ResizeObserver(medir).observe(lienzo);
     medir(); aplicar(); mirar('iso');
 
-    function dibujar() {
+    // ---------- demostración cinemática ----------
+    const ESPERA = 2000;   // lo que demora en empezar
+    // t: segundo · az/el: giro y altura de la cámara (grados) · d: distancia · m: punto que mira
+    // tz/cz: cuánto se separan tapa y componentes (mm) · op: opacidad de la tapa
+    const GUION = [
+        { t: 0,  az: -55, el: 8,  d: 1.45, m: [0, 0, 0],      tz: 0,   cz: 0,  op: 1 },
+        { t: 5,  az: -6,  el: 5,  d: 1.00, m: [0, -4, 0],     tz: 0,   cz: 0,  op: 1 },
+        { t: 9,  az: 22,  el: 2,  d: 0.74, m: [38, -24, 18],  tz: 0,   cz: 0,  op: 1 },
+        { t: 15, az: 62,  el: 16, d: 1.38, m: [0, -6, 95],    tz: 200, cz: 95, op: 1 },
+        { t: 20, az: 6,   el: 4,  d: 1.05, m: [0, -6, 0],     tz: 200, cz: 0,  op: 0 },
+        { t: 24, az: -20, el: 14, d: 1.08, m: [0, -6, 0],     tz: 200, cz: 0,  op: 0 },
+        { t: 28, az: -28, el: 14, d: 1.15, m: [0, -8, 0],     tz: 0,   cz: 0,  op: 1 },
+        { t: 36, az: 305, el: 8,  d: 1.45, m: [0, 0, 0],      tz: 0,   cz: 0,  op: 1 },
+    ];
+    const ESCENAS = [   // desde qué segundo, texto, qué rótulos acompañan
+        [0, 'Cobro electrónico en una sola caja', ''],
+        [6, 'Acerca tu tarjeta o muestra tu código QR', ''],
+        [11, 'Tapa, equipos y base', ''],
+        [18.5, 'Cada equipo en su lugar', 'interior'],
+        [26, '180 × 265 × 40 mm', 'cotas'],
+        [31, 'KAIROS Soluciones Digitales', ''],
+    ];
+    const cine = document.getElementById('cine'), telon = document.getElementById('cine-telon'), cuenta = document.getElementById('cine-cuenta'),
+          letrero = document.getElementById('cine-texto'), avance = document.getElementById('cine-avance'), completa = document.getElementById('cine-completa');
+    let demo = null, estabaCompleta = false;
+
+    function opacarTapa(op) {
+        tapa.visible = op > .02;
+        tapa.traverse(o => {
+            if (!o.isMesh) return;
+            const m = o.material, original = m.userData.original ||= { opacidad: m.opacity, transparente: m.transparent };
+            const transp = op < .999 || original.transparente;
+            if (m.transparent !== transp) { m.transparent = transp; m.needsUpdate = true; }
+            m.opacity = original.opacidad * op;
+            m.depthWrite = op > .999;
+        });
+    }
+    function cuadro(ahora) {
+        const pasado = ahora - demo.inicio;
+        const s = Math.max(0, pasado - ESPERA) / 1000 % GUION[GUION.length - 1].t;
+        telon.classList.toggle('fuera', pasado >= ESPERA);
+        cuenta.textContent = pasado < ESPERA ? 'Comienza en ' + Math.ceil((ESPERA - pasado) / 1000) + '…' : '';
+        let i = 0; while (s > GUION[i + 1].t) i++;
+        const a = GUION[i], b = GUION[i + 1];
+        let k = (s - a.t) / (b.t - a.t); k = k * k * (3 - 2 * k);
+        const v = c => a[c] + (b[c] - a[c]) * k;
+        const az = THREE.MathUtils.degToRad(v('az')), el = THREE.MathUtils.degToRad(v('el'));
+        const lejos = 640 * v('d') * Math.max(1, .8 / camara.aspect);
+        const mira = new THREE.Vector3(...a.m).lerp(new THREE.Vector3(...b.m), k);
+        camara.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(lejos).add(mira);
+        camara.lookAt(mira);
+        tapa.position.z = v('tz'); componentes.position.z = v('cz'); componentes.visible = true;
+        opacarTapa(v('op'));
+
+        let n = ESCENAS.length - 1; while (s < ESCENAS[n][0]) n--;
+        const [desde, frase, rotulos] = ESCENAS[n], hasta = n + 1 < ESCENAS.length ? ESCENAS[n + 1][0] : GUION[GUION.length - 1].t;
+        if (letrero.textContent !== frase) letrero.textContent = frase;
+        letrero.style.opacity = pasado >= ESPERA && s - desde > .25 && hasta - s > .45 ? 1 : 0;
+        avance.style.width = (pasado < ESPERA ? 0 : s / GUION[GUION.length - 1].t * 100) + '%';
+
+        medidas.visible = rotulos === 'cotas';
+        etiquetas.cotas.forEach(e => e.visible = medidas.visible);
+        etiquetas.interior.forEach(e => e.visible = rotulos === 'interior');
+        [...etiquetas.tapa, ...etiquetas.entrada].forEach(e => e.visible = false);
+    }
+
+    const pedirCompleta = () => {
+        const raiz = document.documentElement, pedir = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+        if (!pedir) return;
+        Promise.resolve(pedir.call(raiz)).catch(() => {});
+    };
+    const enCompleta = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+    function empezarDemo() {
+        demo = { inicio: performance.now(), pos: camara.position.clone(), mira: control.target.clone() };
+        control.enabled = false;
+        document.body.classList.add('cine');
+        cine.hidden = false;
+        telon.classList.remove('fuera');
+        completa.hidden = !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) || enCompleta();
+        medir();
+    }
+    function salirDemo() {
+        if (!demo) return;
+        const { pos, mira } = demo;
+        demo = null; estabaCompleta = false;
+        cine.hidden = true;
+        document.body.classList.remove('cine');
+        if (enCompleta()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        control.enabled = true; control.target.copy(mira); camara.position.copy(pos);
+        medir(); aplicar(); control.update();
+    }
+    document.getElementById('demo').addEventListener('click', () => {
+        // Dentro de la ficha, en equipos que no dejan agrandar el marco (iPhone), se abre el visor solo
+        if (window.top !== window && !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+            window.top.location.href = location.pathname + '?demo=1';
+            return;
+        }
+        empezarDemo(); pedirCompleta();
+    });
+    document.getElementById('cine-salir').addEventListener('click', salirDemo);
+    completa.addEventListener('click', pedirCompleta);
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, () => {
+        if (enCompleta()) { estabaCompleta = true; completa.hidden = true; }
+        else if (estabaCompleta) salirDemo();
+    }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') salirDemo(); });
+    if (new URLSearchParams(location.search).get('demo')) empezarDemo();
+
+    function dibujar(ahora = performance.now()) {
+        if (demo) {
+            cuadro(ahora);
+            motor.render(escena, camara); textos.render(escena, camara);
+            requestAnimationFrame(dibujar);
+            return;
+        }
         control.update();
         // Los nombres solo cuando se mira esa cara (desde abajo o de costado se amontonan)
         const mirada = camara.position.clone().sub(control.target).normalize();
@@ -368,6 +519,8 @@ function armar(THREE, OrbitControls, CSS2DRenderer, CSS2DObject) {
         textos.render(escena, camara);
         requestAnimationFrame(dibujar);
     }
+    // En un marco angosto los nombres tapan la caja: parten apagados
+    if (document.body.classList.contains('embed') && lienzo.clientWidth < 520) { nombres.checked = false; aplicar(); }
     const captura = new URLSearchParams(location.search).get('captura');
     if (captura) {
         document.body.classList.add('captura');

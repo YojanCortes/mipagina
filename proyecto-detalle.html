@@ -327,12 +327,35 @@
         padding: 1.5rem;
       }
     }
+
+    .marco-3d { width:100%; height:560px; border:1px solid rgba(255,255,255,0.1); border-radius:16px; background:#0e0e10; }
+    /* Las columnas pueden achicarse: sin esto un hijo ancho desborda la pantalla */
+    .project-showcase-grid > * { min-width:0; }
+
+    @media (max-width: 768px) {
+      .project-showcase-grid { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
+      .detail-nav-bar { position:static; padding:0.75rem 1rem; margin-bottom:1rem; }
+      .detail-nav-inner { flex-direction:column; align-items:stretch; gap:0.65rem; }
+      .btn-back-catalog { align-self:flex-start; }
+      .project-switcher-tabs { scrollbar-width:none; }
+      .project-switcher-tabs::-webkit-scrollbar { display:none; }
+      .project-switcher-btn { flex:none; min-height:40px; }
+      main .container { padding:0 0.75rem; }
+      .project-showcase-card { padding:1rem; border-radius:18px; margin-bottom:2rem; }
+      .project-item-title { font-size:1.5rem; }
+      .project-spec-box { padding:1rem; }
+      .project-gallery-wrap .btn, .project-action-buttons .btn { width:100%; justify-content:center; white-space:normal; text-align:center; }
+      .main-project-image { height:260px; }
+      .gallery-thumbnails { gap:0.5rem; }
+      .thumb-img { flex:none; width:72px; height:54px; }
+      .marco-3d { height:min(520px, 68vh); }
+    }
   </style>
 </head>
 <body>
 
   <!-- Header / Navbar -->
-  <header class="site-header scrolled" id="navbar">
+  <header class="site-header" id="navbar">
     <div class="container nav-container">
       <a href="index.html" class="brand-logo" aria-label="KAIROS Soluciones Digitales - Inicio">
         <div class="logo-aura-wrap">
@@ -350,21 +373,67 @@
         </div>
       </a>
 
-      <nav class="main-nav" id="mainNav">
+      <nav class="nav-menu" id="navMenu" aria-label="Navegación principal">
         <ul class="nav-list">
-          <li class="nav-item"><a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Inicio</a></li>
-          <li class="nav-item"><a href="proyectos.html" class="nav-link active"><i class="fa-solid fa-shapes"></i> Proyectos</a></li>
-          <li class="nav-item"><a href="servicios.html" class="nav-link"><i class="fa-solid fa-code"></i> Servicios</a></li>
-          <li class="nav-item"><a href="productos.html" class="nav-link"><i class="fa-solid fa-store"></i> Tienda POS</a></li>
-          <li class="nav-item"><a href="index.html#contacto" class="nav-link"><i class="fa-solid fa-paper-plane"></i> Contacto</a></li>
+          <li>
+            <a href="index.html" class="nav-link">
+              <i class="fa-solid fa-house nav-ico"></i>
+              <span>Inicio</span>
+            </a>
+          </li>
+          <li>
+            <a href="servicios.html" class="nav-link">
+              <i class="fa-solid fa-cubes nav-ico"></i>
+              <span>Servicios</span>
+            </a>
+          </li>
+          <li>
+            <a href="proyectos.html" class="nav-link active">
+              <i class="fa-solid fa-code-fork nav-ico"></i>
+              <span>Proyectos</span>
+            </a>
+          </li>
+          <li>
+            <a href="productos.html" class="nav-link nav-link-store">
+              <i class="fa-solid fa-cash-register nav-ico"></i>
+              <span>Tienda POS</span>
+              <span class="nav-badge-pill">Hardware</span>
+            </a>
+          </li>
+          <li>
+            <a href="index.html#contacto" class="nav-link">
+              <i class="fa-solid fa-paper-plane nav-ico"></i>
+              <span>Contacto</span>
+            </a>
+          </li>
+          
+          <li class="mobile-cta-item">
+            <div class="mobile-menu-card">
+              <a href="index.html#contacto" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-bolt"></i> Cotizar Mi Proyecto
+              </a>
+              <a href="https://wa.me/56986635815?text=Hola%20Yojann,%20quisiera%20consultarte%20sobre%20tus%20proyectos%20de%20software" target="_blank" rel="noopener" class="btn btn-whatsapp btn-block">
+                <i class="fa-brands fa-whatsapp"></i> Hablar por WhatsApp
+              </a>
+            </div>
+          </li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <a href="https://wa.me/56986635815?text=Hola%20Yojann,%20quisiera%20consultar%20por%20tus%20servicios%20de%20ingenier%C3%ADa" target="_blank" rel="noopener" class="btn btn-sm btn-whatsapp">
+        <a href="index.html#contacto" class="btn btn-sm btn-nav-quote">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Cotizar</span>
+        </a>
+        <a href="https://wa.me/56986635815?text=Hola%20Yojann,%20quisiera%20consultarte%20sobre%20tus%20proyectos%20de%20software" target="_blank" rel="noopener" class="btn btn-sm btn-nav-whatsapp" title="Contactar por WhatsApp">
           <i class="fa-brands fa-whatsapp"></i>
           <span>WhatsApp</span>
         </a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú de navegación" aria-expanded="false">
+          <span class="toggle-icon-bar"></span>
+          <span class="toggle-icon-bar"></span>
+          <span class="toggle-icon-bar"></span>
+        </button>
       </div>
     </div>
   </header>
@@ -718,7 +787,8 @@
       <article class="project-showcase-card" id="caja-pago" data-category="ecommerce">
         <div class="project-showcase-grid">
           <div class="project-gallery-wrap">
-            <iframe src="Proyectos/maqueta%20caja%20de%20pago%20electronica/visor.html?embed=1" title="Maqueta 3D interactiva de la caja de pago electrónica" loading="lazy" style="width:100%; height:560px; border:1px solid rgba(255,255,255,0.1); border-radius:16px; background:#0e0e10;"></iframe>
+            <iframe src="Proyectos/maqueta%20caja%20de%20pago%20electronica/visor.html?embed=1" title="Maqueta 3D interactiva de la caja de pago electrónica" loading="lazy" class="marco-3d" allow="fullscreen" allowfullscreen></iframe>
+            <a href="Proyectos/maqueta%20caja%20de%20pago%20electronica/visor.html?demo=1" class="btn btn-primary"><i class="fa-solid fa-film"></i> Ver demostración cinemática</a>
             <a href="Proyectos/maqueta%20caja%20de%20pago%20electronica/visor.html" class="btn btn-glass"><i class="fa-solid fa-expand"></i> Abrir maqueta 3D en pantalla completa</a>
             <img src="Proyectos/maqueta caja de pago electronica/cerrada.png" alt="Caja cerrada con medidas" class="main-project-image" id="img-caja" loading="lazy">
             <div class="gallery-thumbnails">
@@ -1122,7 +1192,13 @@
           }
         });
 
-        window.scrollTo({ top: 120, behavior: 'smooth' });
+        // En pantallas angostas las pestañas se deslizan: dejar a la vista la elegida
+        const barra = document.getElementById('projectSwitcher');
+        const elegida = barra.querySelector('.active');
+        if (elegida) barra.scrollLeft += elegida.getBoundingClientRect().left - barra.getBoundingClientRect().left - (barra.clientWidth - elegida.offsetWidth) / 2;
+
+        if (window.innerWidth > 768) window.scrollTo({ top: 120, behavior: 'smooth' });
+        else window.scrollTo({ top: 0 });
       }
 
       switcherBtns.forEach(btn => {
